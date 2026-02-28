@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NationalPartsFinder</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+<header class="main-header">
+    <div class="header-container">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+        <div class="brand-text">
+            <h1>Find the Right Engine or Transmission</h1>
+            <p>Fast Quotes • Nationwide Availability • Hassle-Free Process</p>
+        </div>
+    </div>
+</header>
+
+<div class="header-spacer"></div>
+
+<section class="form-section">
+    <form method="POST">
+
+        <h2>Choose Search Method</h2>
+
+        <div class="toggle-buttons">
+            <button type="button" onclick="showVIN()">Use VIN</button>
+            <button type="button" onclick="showYMM()">Use Year/Make/Model</button>
+        </div>
+
+        <div id="vin-section" style="display:none;">
+            <label>VIN</label>
+            <input type="text" id="vin" name="vin" maxlength="17">
+            <button type="button" onclick="decodeVIN()">Decode VIN</button>
+        </div>
+
+        <div id="ymm-section" style="display:none;">
+            <label>Year</label>
+            <select id="year" name="year"></select>
+
+            <label>Make</label>
+            <select id="make" name="make"></select>
+
+            <label>Model</label>
+            <select id="model" name="model"></select>
+        </div>
+
+        <label>Part Needed</label>
+        <select name="part" required>
+            <option value="">Select</option>
+            <option>Engine</option>
+            <option>Transmission</option>
+        </select>
+
+        <label>First Name</label>
+        <input type="text" name="firstname" required>
+
+        <label>Phone</label>
+        <input type="tel" name="phone" required>
+
+        <button class="glow-btn">Continue</button>
+
+    </form>
+</section>
+
+<!-- ================= ABOUT SECTION ================= -->
+
+<section class="about-section">
+    <div class="about-container">
+        <h2>About National Parts Finder</h2>
+        <p>
+        At National Parts Finder, our mission is simple: we deliver every customer’s engine or transmission on time, inspected, verified, and free from fraud. We stand against the scams that have hurt so many, and we put trust, transparency, and you at the center of everything we do.
+        </p>
+
+        <p>
+        Our team, spread across the globe, works from home, giving second chances—because we know what it means to start over. I know this firsthand. When my son’s engine failed, I lost $40,000 on a part I thought was genuine—only to be scammed.
+        </p>
+
+        <p>
+        That devastation almost broke me, but it’s also why we do what we do. We bring every ounce of that pain, every lesson, into building a company that never takes advantage of you. When you choose us, you choose a partner who fights for your peace of mind, every step of the way.
+        </p>
+    </div>
+</section>
+
+<div class="floating-trust">
+    <div>🔒 Secure SSL Encrypted</div>
+    <div>🚚 Nationwide Shipping</div>
+    <div>🛠 Verified Parts Network</div>
+    <div>📞 Live Support Available</div>
+</div>
+
+<footer>
+© 2026 NationalPartsFinder. All Rights Reserved.
+</footer>
+
+<script>
+function showVIN(){
+    document.getElementById('vin-section').style.display='block';
+    document.getElementById('ymm-section').style.display='none';
+}
+
+function showYMM(){
+    document.getElementById('vin-section').style.display='none';
+    document.getElementById('ymm-section').style.display='block';
+}
+</script>
+
+</body>
+</html>

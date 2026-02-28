@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Confirm Details</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body>
+
+<header class="main-header">
+    <div class="header-container">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+        <div class="brand-text">
+            <h1>Complete Your Request</h1>
+            <p>Confirm Your Vehicle & Contact Details</p>
+        </div>
+    </div>
+</header>
+
+<div class="header-spacer"></div>
+
+<section class="form-section">
+<form method="POST">
+
+<h2>Vehicle Details</h2>
+
+<input type="text" value="VIN: {{ vin }}" disabled>
+<input type="text" value="Year: {{ year }}" disabled>
+<input type="text" value="Make: {{ make }}" disabled>
+<input type="text" value="Model: {{ model }}" disabled>
+<input type="text" value="Part: {{ part }}" disabled>
+
+<h2>Final Information</h2>
+
+<label>Engine Capacity</label>
+<input type="text" name="engine_capacity" required>
+
+<label>Transmission Type</label>
+<select name="transmission_type" required>
+<option>Automatic</option>
+<option>Manual</option>
+<option>CVT</option>
+<option>Dual-Clutch</option>
+</select>
+
+<label>Last Name</label>
+<input type="text" name="lastname" required>
+
+<label>Email</label>
+<input type="email" name="email" required>
+
+<label>ZIP Code</label>
+<input type="text" name="zip" required>
+
+<button class="glow-btn">Submit Request</button>
+
+</form>
+</section>
+
+<div class="floating-trust">
+    <div>🔒 Secure SSL Encrypted</div>
+    <div>🚚 Nationwide Shipping</div>
+    <div>🛠 Verified Parts Network</div>
+    <div>📞 Live Support Available</div>
+</div>
+
+<footer>
+© 2026 NationalPartsFinder. All Rights Reserved.
+</footer>
+
+</body>
+</html>
