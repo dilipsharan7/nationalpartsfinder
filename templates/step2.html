@@ -1,50 +1,83 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Confirm Details</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
-
+<title>National Parts Finder</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 
 <body>
 
 <header class="main-header">
-    <div class="header-container">
-        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
-        <div class="brand-text">
-            <h1>Complete Your Request</h1>
-            <p>Confirm Your Vehicle & Contact Details</p>
-        </div>
-    </div>
+<div class="header-container">
+
+<a href="/">
+<img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+</a>
+
+<div class="brand-text">
+<h1>Find the Right Engine or Transmission</h1>
+<p>Fast Quotes • Nationwide Availability • Hassle-Free Process</p>
+</div>
+
+</div>
 </header>
 
 <div class="header-spacer"></div>
 
 <section class="form-section">
-<form method="POST">
 
-<h2>Vehicle Details</h2>
+<form method="POST" action="/submit">
 
-<input type="text" value="VIN: {{ vin }}" disabled>
-<input type="text" value="Year: {{ year }}" disabled>
-<input type="text" value="Make: {{ make }}" disabled>
-<input type="text" value="Model: {{ model }}" disabled>
-<input type="text" value="Part: {{ part }}" disabled>
+<p style="color:#6b7280;font-weight:600;margin-bottom:10px;">
+Step 2 of 2 • Final Details
+</p>
 
-<h2>Final Information</h2>
+<h2>Vehicle Information</h2>
 
-<label>Engine Capacity</label>
-<input type="text" name="engine_capacity" required>
+<label>VIN</label>
+<input type="text" id="vin" name="vin" value="{{ vin }}" readonly>
 
-<label>Transmission Type</label>
-<select name="transmission_type" required>
-<option>Automatic</option>
-<option>Manual</option>
-<option>CVT</option>
-<option>Dual-Clutch</option>
+<label>Year</label>
+<input type="text" name="year" value="{{ year }}" readonly>
+
+<label>Make</label>
+<input type="text" name="make" value="{{ make }}" readonly>
+
+<label>Model</label>
+<input type="text" name="model" value="{{ model }}" readonly>
+
+
+<h2>Decoded Specifications</h2>
+
+<label>Engine Displacement (L)</label>
+<input type="text" id="engine_displacement" name="engine_displacement">
+
+<label>Cylinders</label>
+<input type="text" id="cylinders" name="cylinders">
+
+<label>Transmission Style</label>
+<input type="text" id="transmission_style" name="transmission_style">
+
+<label>Primary Fuel Type</label>
+<input type="text" id="fuel_type" name="fuel_type">
+
+<label>Drive Type</label>
+<input type="text" id="drive_type" name="drive_type">
+
+
+<h2>Part Needed</h2>
+
+<select name="part" required>
+<option value="">Select</option>
+<option value="Engine">Engine</option>
+<option value="Transmission">Transmission</option>
 </select>
+
+
+<h2>Your Details</h2>
+
+<label>First Name</label>
+<input type="text" name="firstname" value="{{ firstname }}" required>
 
 <label>Last Name</label>
 <input type="text" name="lastname" required>
@@ -52,24 +85,62 @@
 <label>Email</label>
 <input type="email" name="email" required>
 
+<label>Phone</label>
+<input type="text" name="phone" value="{{ phone }}" required>
+
 <label>ZIP Code</label>
 <input type="text" name="zip" required>
+
 
 <button class="glow-btn">Submit Request</button>
 
 </form>
+
 </section>
 
+
 <div class="floating-trust">
-    <div>🔒 Secure SSL Encrypted</div>
-    <div>🚚 Nationwide Shipping</div>
-    <div>🛠 Verified Parts Network</div>
-    <div>📞 Live Support Available</div>
+
+🔒 Secure SSL Encrypted<br>
+🚚 Nationwide Shipping<br>
+🛠 Verified Parts Network<br>
+📞 Live Support Available
+
 </div>
 
+
 <footer>
-© 2026 NationalPartsFinder. All Rights Reserved.
+© 2026 National Parts Finder
 </footer>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded",function(){
+
+let vin=document.getElementById("vin").value;
+
+if(vin.length===17){
+
+fetch("/api/decode-vin/"+vin)
+
+.then(res=>res.json())
+
+.then(data=>{
+
+document.getElementById("engine_displacement").value=data.engine_displacement||"";
+document.getElementById("cylinders").value=data.cylinders||"";
+document.getElementById("transmission_style").value=data.transmission_style||"";
+document.getElementById("fuel_type").value=data.fuel_type||"";
+document.getElementById("drive_type").value=data.drive_type||"";
+
+});
+
+}
+
+});
+
+</script>
 
 </body>
 </html>

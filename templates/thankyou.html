@@ -1,33 +1,56 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-    <title>Request Received</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        .box {
-            background: white;
-            padding: 40px;
-            border-radius: 10px;
-            text-align: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-        h1 {
-            color: #1e3a8a;
-        }
-    </style>
+
+<title>Thank You</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+<meta http-equiv="refresh" content="5;url=/">
+
 </head>
+
 <body>
-    <div class="box">
-        <h1>Thank You!</h1>
-        <p>Your request has been received.</p>
-        <p>Our parts specialist will contact you shortly.</p>
-    </div>
+
+<header class="main-header">
+
+<div class="header-container">
+
+<a href="/">
+<img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+</a>
+
+<div class="brand-text">
+
+<h1>Thank You!</h1>
+<p>Your request has been submitted.</p>
+
+</div>
+
+</div>
+
+</header>
+
+<div class="header-spacer"></div>
+
+<section class="form-section">
+
+<div style="text-align:center;font-size:18px">
+
+<p>Your request has been received.</p>
+<p>Our team will contact you shortly.</p>
+<p>Redirecting to homepage...</p>
+
+</div>
+
+</section>
+
+<footer>
+
+© 2026 National Parts Finder
+
+</footer>
+
 </body>
 </html>

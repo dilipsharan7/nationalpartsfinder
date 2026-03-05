@@ -1,110 +1,270 @@
 <!DOCTYPE html>
 <html>
-<head>
-    <title>NationalPartsFinder</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+<head>
+
+<title>National Parts Finder</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
 </head>
+
 <body>
 
 <header class="main-header">
-    <div class="header-container">
-        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
-        <div class="brand-text">
-            <h1>Find the Right Engine or Transmission</h1>
-            <p>Fast Quotes • Nationwide Availability • Hassle-Free Process</p>
-        </div>
-    </div>
+
+<div class="header-container">
+
+<a href="/">
+<img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+</a>
+
+<div class="brand-text">
+
+<h1>Find the Right Engine or Transmission</h1>
+<p>Fast Quotes • Nationwide Availability • Hassle-Free Process</p>
+
+</div>
+
+</div>
+
 </header>
 
 <div class="header-spacer"></div>
 
-<section class="form-section">
-    <form method="POST">
 
-        <h2>Choose Search Method</h2>
+<div class="parts-panel">
 
-        <div class="toggle-buttons">
-            <button type="button" onclick="showVIN()">Use VIN</button>
-            <button type="button" onclick="showYMM()">Use Year/Make/Model</button>
-        </div>
+<a href="/"><img src="{{ url_for('static', filename='images/engine.jpg') }}"></a>
+<a href="/"><img src="{{ url_for('static', filename='images/transmission.jpg') }}"></a>
 
-        <div id="vin-section" style="display:none;">
-            <label>VIN</label>
-            <input type="text" id="vin" name="vin" maxlength="17">
-            <button type="button" onclick="decodeVIN()">Decode VIN</button>
-        </div>
-
-        <div id="ymm-section" style="display:none;">
-            <label>Year</label>
-            <select id="year" name="year"></select>
-
-            <label>Make</label>
-            <select id="make" name="make"></select>
-
-            <label>Model</label>
-            <select id="model" name="model"></select>
-        </div>
-
-        <label>Part Needed</label>
-        <select name="part" required>
-            <option value="">Select</option>
-            <option>Engine</option>
-            <option>Transmission</option>
-        </select>
-
-        <label>First Name</label>
-        <input type="text" name="firstname" required>
-
-        <label>Phone</label>
-        <input type="tel" name="phone" required>
-
-        <button class="glow-btn">Continue</button>
-
-    </form>
-</section>
-
-<!-- ================= ABOUT SECTION ================= -->
-
-<section class="about-section">
-    <div class="about-container">
-        <h2>About National Parts Finder</h2>
-        <p>
-        At National Parts Finder, our mission is simple: we deliver every customer’s engine or transmission on time, inspected, verified, and free from fraud. We stand against the scams that have hurt so many, and we put trust, transparency, and you at the center of everything we do.
-        </p>
-
-        <p>
-        Our team, spread across the globe, works from home, giving second chances—because we know what it means to start over. I know this firsthand. When my son’s engine failed, I lost $40,000 on a part I thought was genuine—only to be scammed.
-        </p>
-
-        <p>
-        That devastation almost broke me, but it’s also why we do what we do. We bring every ounce of that pain, every lesson, into building a company that never takes advantage of you. When you choose us, you choose a partner who fights for your peace of mind, every step of the way.
-        </p>
-    </div>
-</section>
-
-<div class="floating-trust">
-    <div>🔒 Secure SSL Encrypted</div>
-    <div>🚚 Nationwide Shipping</div>
-    <div>🛠 Verified Parts Network</div>
-    <div>📞 Live Support Available</div>
 </div>
 
+
+<div class="quote-panel">
+
+<h3>Need a part?</h3>
+
+<p>Search our nationwide supplier network instantly.</p>
+
+<a href="/" class="quote-btn">GET A FREE QUOTE</a>
+
+</div>
+
+
+<section class="form-section">
+
+<form method="POST">
+
+<h2>Choose Search Method</h2>
+
+<div class="toggle-buttons">
+
+<button type="button" onclick="showVIN()">Use VIN</button>
+<button type="button" onclick="showYMM()">Use Year/Make/Model</button>
+
+</div>
+
+
+<div id="vin-section">
+
+<label>VIN</label>
+
+<input type="text" id="vin" name="vin" maxlength="17">
+
+<div id="vin-confirm" style="margin-bottom:30px;font-weight:600"></div>
+
+</div>
+
+
+<div id="ymm-section" style="display:none">
+
+<label>Year</label>
+<select id="year" name="year"></select>
+
+<label>Make</label>
+<select id="make" name="make"></select>
+
+<label>Model</label>
+<select id="model" name="model"></select>
+
+</div>
+
+
+<label>First Name</label>
+<input type="text" name="firstname" required>
+
+<label>Phone</label>
+<input type="text" id="phone" name="phone" required>
+
+<button class="glow-btn">Continue</button>
+
+</form>
+
+</section>
+
+
+<div class="floating-trust">
+
+🔒 Secure SSL Encrypted<br>
+🚚 Nationwide Shipping<br>
+🛠 Verified Parts Network<br>
+📞 Live Support Available
+
+</div>
+
+
 <footer>
-© 2026 NationalPartsFinder. All Rights Reserved.
+
+© 2026 National Parts Finder
+
 </footer>
 
+
 <script>
+
 function showVIN(){
-    document.getElementById('vin-section').style.display='block';
-    document.getElementById('ymm-section').style.display='none';
+
+document.getElementById("vin-section").style.display="block"
+document.getElementById("ymm-section").style.display="none"
+
 }
 
 function showYMM(){
-    document.getElementById('vin-section').style.display='none';
-    document.getElementById('ymm-section').style.display='block';
+
+document.getElementById("vin-section").style.display="none"
+document.getElementById("ymm-section").style.display="block"
+
 }
+
+
+document.getElementById("phone").addEventListener("input",function(){
+
+this.value=this.value.replace(/\D/g,'')
+
+})
+
+
+for(let y=new Date().getFullYear();y>=1980;y--){
+
+document.getElementById("year").appendChild(new Option(y,y))
+
+}
+
+
+document.getElementById("year").addEventListener("change",function(){
+
+loadMakes(this.value)
+
+})
+
+
+function loadMakes(year,selectedMake=null,selectedModel=null){
+
+fetch("/api/makes/"+year)
+
+.then(res=>res.json())
+
+.then(data=>{
+
+data.sort((a,b)=>a.MakeName.localeCompare(b.MakeName))
+
+let make=document.getElementById("make")
+
+make.innerHTML=""
+
+data.forEach(m=>make.appendChild(new Option(m.MakeName,m.MakeName)))
+
+if(selectedMake){make.value=selectedMake}
+
+loadModels(year,make.value,selectedModel)
+
+})
+
+}
+
+
+document.getElementById("make").addEventListener("change",function(){
+
+loadModels(document.getElementById("year").value,this.value)
+
+})
+
+
+function loadModels(year,make,selectedModel=null){
+
+fetch("/api/models/"+year+"/"+make)
+
+.then(res=>res.json())
+
+.then(data=>{
+
+data.sort((a,b)=>a.Model_Name.localeCompare(b.Model_Name))
+
+let model=document.getElementById("model")
+
+model.innerHTML=""
+
+data.forEach(m=>model.appendChild(new Option(m.Model_Name,m.Model_Name)))
+
+if(selectedModel){model.value=selectedModel}
+
+})
+
+}
+
+
+let vinTimer=null
+
+document.getElementById("vin").addEventListener("input",function(){
+
+let vin=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')
+
+this.value=vin
+
+if(vin.length!==17){
+
+document.getElementById("vin-confirm").innerHTML=""
+
+return
+
+}
+
+clearTimeout(vinTimer)
+
+vinTimer=setTimeout(function(){
+
+fetch("/api/decode-vin/"+vin)
+
+.then(res=>res.json())
+
+.then(data=>{
+
+if(data.error){
+
+document.getElementById("vin-confirm").innerHTML="Invalid VIN"
+
+return
+
+}
+
+if(data.year){
+
+document.getElementById("vin-confirm").innerHTML=
+"✔ Vehicle Found: "+data.year+" "+data.make+" "+data.model
+
+document.getElementById("year").value=data.year
+
+loadMakes(data.year,data.make,data.model)
+
+}
+
+})
+
+},700)
+
+})
+
 </script>
 
 </body>

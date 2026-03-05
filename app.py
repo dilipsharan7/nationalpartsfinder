@@ -1,148 +1,222 @@
-from flask import Flask, render_template, request, redirect, session, jsonify
-import sqlite3
+from flask import Flask, render_template, request, redirect, url_for, jsonify
 import requests
-from datetime import datetime
+import sqlite3
+import re
+import time
 
 app = Flask(__name__)
-app.secret_key = "nationalparts_secret"
 
 # ---------------- DATABASE ----------------
-def init_db():
-    conn = sqlite3.connect('leads.db')
-    c = conn.cursor()
 
-    c.execute('''
-        CREATE TABLE IF NOT EXISTS leads (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            vin TEXT,
-            year TEXT,
-            make TEXT,
-            model TEXT,
-            engine_capacity TEXT,
-            transmission_type TEXT,
-            part TEXT,
-            zip TEXT,
-            firstname TEXT,
-            lastname TEXT,
-            email TEXT,
-            phone TEXT,
-            created_at TEXT,
-            UNIQUE(vin, part, phone)
-        )
-    ''')
+def get_db():
+    return sqlite3.connect("leads.db")
+
+def create_table():
+
+    conn=get_db()
+    cur=conn.cursor()
+
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS leads(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    vin TEXT,
+    year TEXT,
+    make TEXT,
+    model TEXT,
+    engine_displacement TEXT,
+    cylinders TEXT,
+    transmission_style TEXT,
+    fuel_type TEXT,
+    drive_type TEXT,
+    part TEXT,
+    firstname TEXT,
+    lastname TEXT,
+    email TEXT,
+    phone TEXT,
+    zip TEXT,
+    lead_score TEXT,
+    created TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
 
     conn.commit()
     conn.close()
 
-init_db()
+create_table()
 
-# ---------------- NHTSA VIN DECODER ----------------
-@app.route('/decode_vin/<vin>')
+# ---------------- VIN CACHE ----------------
+
+VIN_CACHE={}
+CACHE_TIME=86400
+
+# ---------------- VIN DECODER ----------------
+
+@app.route("/api/decode-vin/<vin>")
 def decode_vin(vin):
-    url = f"https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/{vin}?format=json"
-    response = requests.get(url).json()
 
-    if response["Results"]:
-        data = response["Results"][0]
-        return jsonify({
-            "year": data.get("ModelYear", ""),
-            "make": data.get("Make", ""),
-            "model": data.get("Model", ""),
-            "engine": data.get("EngineModel", ""),
-            "transmission": data.get("TransmissionStyle", "")
-        })
-    return jsonify({})
+    vin=vin.upper()
 
-# ---------------- GET MAKES ----------------
-@app.route('/get_makes/<year>')
-def get_makes(year):
-    url = f"https://vpic.nhtsa.dot.gov/api/vehicles/GetMakesForModelYear/modelyear/{year}?format=json"
-    data = requests.get(url).json()
-    makes = sorted(set([m["MakeName"] for m in data["Results"]]))
-    return jsonify(makes)
+    if vin in VIN_CACHE:
 
-# ---------------- GET MODELS ----------------
-@app.route('/get_models/<year>/<make>')
-def get_models(year, make):
-    url = f"https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/{make}/modelyear/{year}?format=json"
-    data = requests.get(url).json()
-    models = sorted(set([m["Model_Name"] for m in data["Results"]]))
-    return jsonify(models)
+        cached,time_stamp=VIN_CACHE[vin]
+
+        if time.time()-time_stamp<CACHE_TIME:
+            return jsonify(cached)
+
+    url=f"https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended/{vin}?format=json"
+
+    r=requests.get(url)
+
+    data=r.json()["Results"][0]
+
+    result={
+
+        "year":data.get("ModelYear"),
+        "make":data.get("Make"),
+        "model":data.get("Model"),
+
+        "engine_displacement":data.get("DisplacementL"),
+        "cylinders":data.get("EngineCylinders"),
+        "transmission_style":data.get("TransmissionStyle"),
+        "fuel_type":data.get("FuelTypePrimary"),
+        "drive_type":data.get("DriveType")
+
+    }
+
+    VIN_CACHE[vin]=(result,time.time())
+
+    return jsonify(result)
 
 # ---------------- STEP 1 ----------------
-@app.route('/', methods=['GET', 'POST'])
-def step1():
-    if request.method == 'POST':
-        session['vin'] = request.form.get('vin')
-        session['year'] = request.form.get('year')
-        session['make'] = request.form.get('make')
-        session['model'] = request.form.get('model')
-        session['part'] = request.form.get('part')
-        session['firstname'] = request.form.get('firstname')
-        session['phone'] = request.form.get('phone')
-        return redirect('/details')
-    return render_template('step1.html')
 
-# ---------------- STEP 2 ----------------
-@app.route('/details', methods=['GET', 'POST'])
+@app.route("/",methods=["GET","POST"])
+def step1():
+
+    if request.method=="POST":
+
+        vin=request.form.get("vin","")
+        year=request.form.get("year","")
+        make=request.form.get("make","")
+        model=request.form.get("model","")
+
+        firstname=request.form.get("firstname","")
+        phone=re.sub(r'\D','',request.form.get("phone",""))
+
+        return redirect(url_for("step2",
+        vin=vin,
+        year=year,
+        make=make,
+        model=model,
+        firstname=firstname,
+        phone=phone))
+
+    return render_template("step1.html")
+
+# ---------------- STEP2 ----------------
+
+@app.route("/step2")
 def step2():
 
-    if request.method == 'POST':
+    return render_template("step2.html",
 
-        vin = session.get('vin')
-        year = session.get('year')
-        make = session.get('make')
-        model = session.get('model')
-        part = session.get('part')
-        firstname = session.get('firstname')
-        phone = session.get('phone')
+    vin=request.args.get("vin"),
+    year=request.args.get("year"),
+    make=request.args.get("make"),
+    model=request.args.get("model"),
+    firstname=request.args.get("firstname"),
+    phone=request.args.get("phone"))
 
-        engine_capacity = request.form['engine_capacity']
-        transmission_type = request.form['transmission_type']
-        lastname = request.form['lastname']
-        email = request.form['email']
-        zip_code = request.form['zip']
+# ---------------- LEAD SCORE ----------------
 
-        conn = sqlite3.connect('leads.db')
-        c = conn.cursor()
+def lead_score(vin,phone):
 
-        c.execute('SELECT id FROM leads WHERE vin=? AND part=? AND phone=?',
-                  (vin, part, phone))
-        if c.fetchone():
-            conn.close()
-            return "<h2 style='margin-top:120px;text-align:center;'>Request already submitted.</h2>"
+    score=0
 
-        c.execute('''
-            INSERT INTO leads (
-                vin, year, make, model,
-                engine_capacity, transmission_type,
-                part, zip, firstname, lastname,
-                email, phone, created_at
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (
-            vin, year, make, model,
-            engine_capacity, transmission_type,
-            part, zip_code, firstname, lastname,
-            email, phone,
-            datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        ))
+    if len(vin)==17:
+        score+=3
 
-        conn.commit()
-        conn.close()
+    if len(phone)>=10:
+        score+=2
 
-        return "<h2 style='margin-top:120px;text-align:center;'>Thank you! We'll contact you shortly.</h2>"
+    if score>=5:
+        return "HIGH"
 
-    return render_template(
-        'step2.html',
-        vin=session.get('vin'),
-        year=session.get('year'),
-        make=session.get('make'),
-        model=session.get('model'),
-        part=session.get('part'),
-        firstname=session.get('firstname'),
-        phone=session.get('phone')
+    if score>=3:
+        return "MEDIUM"
+
+    return "LOW"
+
+# ---------------- SUBMIT ----------------
+
+@app.route("/submit",methods=["POST"])
+def submit():
+
+    data=request.form
+
+    vin=data.get("vin")
+    phone=data.get("phone")
+
+    score=lead_score(vin,phone)
+
+    conn=get_db()
+    cur=conn.cursor()
+
+    cur.execute("""
+    INSERT INTO leads(
+    vin,year,make,model,
+    engine_displacement,cylinders,transmission_style,fuel_type,drive_type,
+    part,firstname,lastname,email,phone,zip,lead_score
     )
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    """,(
 
-if __name__ == '__main__':
+    data.get("vin"),
+    data.get("year"),
+    data.get("make"),
+    data.get("model"),
+
+    data.get("engine_displacement"),
+    data.get("cylinders"),
+    data.get("transmission_style"),
+    data.get("fuel_type"),
+    data.get("drive_type"),
+
+    data.get("part"),
+    data.get("firstname"),
+    data.get("lastname"),
+    data.get("email"),
+    data.get("phone"),
+    data.get("zip"),
+    score
+
+    ))
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/thankyou")
+
+# ---------------- ADMIN DASHBOARD ----------------
+
+@app.route("/admin")
+def admin():
+
+    conn=get_db()
+    cur=conn.cursor()
+
+    cur.execute("SELECT * FROM leads ORDER BY created DESC")
+
+    leads=cur.fetchall()
+
+    conn.close()
+
+    return render_template("admin.html",leads=leads)
+
+# ---------------- THANK YOU ----------------
+
+@app.route("/thankyou")
+def thankyou():
+    return render_template("thankyou.html")
+
+if __name__=="__main__":
     app.run(debug=True)

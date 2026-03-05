@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Lead Dashboard</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f5f5f5;
+padding:40px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:white;
+}
+
+th,td{
+padding:12px;
+border:1px solid #ddd;
+text-align:left;
+}
+
+th{
+background:#064635;
+color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Lead Dashboard</h2>
+
+<table>
+
+<tr>
+
+<th>ID</th>
+<th>VIN</th>
+<th>Vehicle</th>
+<th>Part</th>
+<th>Name</th>
+<th>Phone</th>
+<th>Email</th>
+<th>ZIP</th>
+<th>Score</th>
+<th>Date</th>
+
+</tr>
+
+{% for lead in leads %}
+
+<tr>
+
+<td>{{lead[0]}}</td>
+<td>{{lead[1]}}</td>
+<td>{{lead[2]}} {{lead[3]}} {{lead[4]}}</td>
+<td>{{lead[10]}}</td>
+<td>{{lead[11]}} {{lead[12]}}</td>
+<td>{{lead[14]}}</td>
+<td>{{lead[13]}}</td>
+<td>{{lead[15]}}</td>
+<td>{{lead[16]}}</td>
+<td>{{lead[17]}}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+</html>
